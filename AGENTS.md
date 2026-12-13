@@ -18,6 +18,23 @@ doesn't set the theme.
   one exception: on 2026-11-05 the user approved **Emscripten from Homebrew**
   (`brew install emscripten`, 6.0.13), only to rebuild the wasmcart-mruby
   runtime. The romdev MCP server's no-compiler rule doesn't override that.
+  On 2026-12-13 the user also approved using Emscripten's bundled LLVM
+  (`clang`, `wasm-ld`) to build the C port (see below). Nothing new is
+  installed for it.
+
+## C port (`c-port` branch, 2026-12-13)
+
+The game is also written in C, in `src/` (see `src/README.md`). It is still a
+wasmcart cart and plays the same as the Ruby version in `app/`. Build and check
+it with Emscripten's LLVM on PATH:
+
+```sh
+export PATH="$(brew --prefix emscripten)/libexec/llvm/bin:$PATH"
+tools/build-c.sh                 # build/pipefitting-bros.wasc
+tools/compare-c.sh <outdir>      # Ruby vs C screenshots; expect 0 pixels differ
+tools/check-synth.sh             # C synth vs app/sounds, sample for sample
+node tools/trace.mjs <cart> <frames> play   # diff two builds' play traces
+```
 - **Don't hand-write WAT/C carts.** That was the fallback before mruby was
   chosen.
 
