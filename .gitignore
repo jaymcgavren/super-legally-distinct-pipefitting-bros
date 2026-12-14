@@ -1,10 +1,6 @@
 # npm dependencies (package.json + package-lock.json pin them)
 node_modules/
 
-# The old Ruby version's runtime checkout (github.com/wasmcart/wasmcart-mruby),
-# kept locally for its uncommitted delta_ms patch
-wasmcart-mruby/
-
 # Packed carts
 *.wasc
 

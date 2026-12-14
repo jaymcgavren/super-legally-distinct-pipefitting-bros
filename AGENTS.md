@@ -30,8 +30,6 @@ doesn't set the theme.
 - **Levels are hand-edited now**: `assets/levels.txt` (legend at the top).
   The Ruby level generator, reachability check and bot went with the Ruby
   version.
-- `wasmcart-mruby/` (ignored) is the old runtime's clone, kept for the user's
-  uncommitted `delta_ms` patch for wasmcart's author. Leave it alone.
 
 ## Environment (as of 2026-12-13)
 
