@@ -1,7 +1,8 @@
 // Time a cart's frame call (CartHost#runFrame) headlessly, with SoftGL
 // standing in for the GPU and not rasterizing, so the number is the cart's
 // own work plus the GL calls it makes (not the GPU's drawing).
-//   node tools/bench-c.mjs <cart.wasc> <frames>
+//   node tools/bench.mjs <cart.wasc> <frames>
+// Use a bench build (see tools/build.sh) to time a busy moment.
 import { readFileSync } from 'node:fs';
 import { CartHost } from '../node_modules/wasmcart/src/CartHost.js';
 import { SoftGL } from './softgl.mjs';

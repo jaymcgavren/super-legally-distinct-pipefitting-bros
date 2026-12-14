@@ -2,8 +2,7 @@
 //
 //   node tools/softgl-shots.mjs <cart.wasc> <out-prefix> <frame> [<frame> ...]
 //
-// Runs seeded (fixed 60 Hz clock, wc_set_seed(1)) with no input, like
-// tools/bench.sh, and writes <out-prefix>-<frame>.png for each frame.
+// Runs seeded (fixed 60 Hz clock, wc_set_seed(1)) with no input, and writes <out-prefix>-<frame>.png for each frame.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { CartHost } from '../node_modules/wasmcart/src/CartHost.js';
 import { deflateSync } from 'node:zlib';

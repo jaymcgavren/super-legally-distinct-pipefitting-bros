@@ -4,4 +4,4 @@
 set -e
 cd "$(dirname "$0")/.."
 cc -O2 -ffp-contract=off -o /tmp/check-synth tools/native/check-synth.c -lm
-/tmp/check-synth app/sounds
+/tmp/check-synth assets/sounds

@@ -1,11 +1,10 @@
 // Builds the C cart's assets from the game's sources:
-//   build/c-assets/atlas.bin   every sprite sheet in app/sprites, packed into
-//                              one paletted image (src/atlas.h says where)
-//   build/c-assets/levels.bin  app/levels.rb's levels
+//   build/c-assets/atlas.bin   every sprite sheet in assets/sprites, packed
+//                              into one paletted image (src/atlas.h says where)
+//   build/c-assets/levels.bin  the levels in assets/levels.txt
 //   src/atlas.h                the atlas layout, for the C code
-// Run by tools/build-c.sh.
+// Run by tools/build.sh.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { inflateSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,7 +52,7 @@ const SHEETS = ['tiles_day', 'tiles_dusk', 'tiles_night', 'tiles_indoor', 'items
 const AW = 128;
 let y = 0;
 const placed = SHEETS.map((name) => {
-  const img = readPng(join(ROOT, 'app', 'sprites', `${name}.png`));
+  const img = readPng(join(ROOT, 'assets', 'sprites', `${name}.png`));
   if (img.w > AW - 1) throw new Error(`${name} is too wide for the atlas`);
   const at = { name, img, x: 0, y };
   y += img.h;
@@ -86,16 +85,24 @@ h += 'static const unsigned char SHEET_Y[SHEET_COUNT] = {' + placed.map(({ y }) 
 writeFileSync(join(ROOT, 'src', 'atlas.h'), h);
 
 // ── levels: name, title, theme, boss, time, then the rows ────────────
-const json = execFileSync('ruby', ['-rjson', '-e', `
-  ROWS = 10
-  load ARGV[0]
-  puts JSON.generate(LEVELS.map { |l|
-    rows = l[:rows] || (0...ROWS).map { |r| l[:segments].map { |s| s[r] }.join }
-    { name: l[:name], title: l[:title], theme: l[:theme].to_s, boss: l[:boss] || 1, time: l[:time] || 300, rows: rows }
-  })`, join(ROOT, 'app', 'levels.rb')]).toString();
+// assets/levels.txt: `level <name> | <title> | <theme> | <boss> | <time>`, then
+// 10 rows; lines starting with ; are comments (# is a tile, brick)
+const ROWS = 10;
+const levels = [];
+readFileSync(join(ROOT, 'assets', 'levels.txt'), 'utf8').split('\n').forEach((line, i) => {
+  line = line.replace(/\r$/, '');
+  if (line.startsWith(';') || line.trim() === '') return;
+  if (line.startsWith('level ')) {
+    const [name, title, theme, boss, time] = line.slice(6).split('|').map((f) => f.trim());
+    levels.push({ name, title, theme, boss: +boss, time: +time, rows: [] });
+  } else if (levels.length && levels.at(-1).rows.length < ROWS) levels.at(-1).rows.push(line);
+  else throw new Error(`assets/levels.txt:${i + 1}: a row outside a level`);
+});
+for (const l of levels) if (l.rows.length !== ROWS) throw new Error(`${l.name}: ${l.rows.length} rows, not ${ROWS}`);
 const THEMES = ['day', 'dusk', 'night', 'indoor', 'indoor_dusk', 'indoor_night'];
+for (const l of levels) if (!THEMES.includes(l.theme)) throw new Error(`${l.name}: unknown theme ${l.theme}`);
 const parts = [];
-for (const l of JSON.parse(json)) {
+for (const l of levels) {
   const cols = l.rows[0].length;
   if (l.rows.some((r) => r.length !== cols)) throw new Error(`${l.name}: ragged rows`);
   const head = Buffer.alloc(6);
