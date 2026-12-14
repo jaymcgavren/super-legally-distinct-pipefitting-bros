@@ -139,6 +139,7 @@ WC_EXPORT_RENDER void wc_render(void) {
     gfx_begin();
     pad_bits = wc_pads[0].buttons;
     pad_lx = wc_pads[0].left_x;
+    sound_new_frame();   /* each effect may play again this frame (Sound#new_frame) */
     controls_poll();
     game_tick(wc_time.delta_ms);
     dbg_score = G.run.score;

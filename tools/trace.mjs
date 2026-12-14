@@ -1,9 +1,11 @@
-// Print a cart's debug fields (score, aux = player x) every frame, without
-// drawing: for finding the first frame where two builds part ways.
+// Print a cart's debug fields (score, aux = player x) and a hash of its audio
+// every frame, without drawing: for finding the first frame where two builds
+// part ways.
 //   node tools/trace.mjs <cart.wasc> <frames> [play]
 // With `play`, a fixed input script runs: start, then right + run held,
 // jumping on a rhythm, throwing now and then, and an occasional left turn.
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { CartHost } from '../node_modules/wasmcart/src/CartHost.js';
 import { SoftGL } from './softgl.mjs';
 const [cart, frames, mode] = process.argv.slice(2);
@@ -25,6 +27,8 @@ function input(f) {
 const host = new CartHost();
 await host.load(new Uint8Array(readFileSync(cart)), { deterministic: { seed: 1 }, glBackend: new SoftGL(1280, 720) });
 for (let f = 1; f <= +frames; f++) {
-  host.runFrame([{ connected: true, buttons: input(f) }]);
-  console.log(f, host.readDebugValue('score').value, host.readDebugValue('aux').value);
+  const r = host.runFrame([{ connected: true, buttons: input(f) }]);
+  const a = r && r.audio ? Buffer.from(r.audio.buffer, r.audio.byteOffset, r.audio.byteLength) : Buffer.alloc(0);
+  console.log(f, host.readDebugValue('score').value, host.readDebugValue('aux').value,
+    createHash('md5').update(a).digest('hex').slice(0, 12));
 }
