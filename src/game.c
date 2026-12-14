@@ -50,7 +50,9 @@ static void load_level(int index, int use_checkpoint) {
     if (use_checkpoint && G.run.checkpoint_level >= 0 && G.run.checkpoint_level == index) {
         cone_t *k = &G.cones[G.run.checkpoint_cone];
         start_c = k->c; start_r = k->r;
-        k->lit = 1;
+        /* this cone and every one behind it, or the first frame would pick
+           up an earlier cone again and make it the checkpoint */
+        for (int i = 0; i < G.cone_n; i++) if (G.cones[i].x <= k->x) G.cones[i].lit = 1;
     }
     if (G.run.rush && G.has_boss) {
         start_c = G.arena_column + 1; start_r = 7;
