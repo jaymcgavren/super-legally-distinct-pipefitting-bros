@@ -81,7 +81,9 @@ const held = new Set();
 const tapped = new Set();   // pressed since the last tick, so a quick tap is never missed
 window.addEventListener('keydown', (e) => {
   const b = KEYS[e.code]; if (!b || e.metaKey || e.ctrlKey || e.altKey) return;
-  e.preventDefault(); held.add(b); tapped.add(b);
+  e.preventDefault();
+  if (e.repeat) return;   // a key still held from the launch press stays out until pressed again
+  held.add(b); tapped.add(b);
 });
 window.addEventListener('keyup', (e) => { const b = KEYS[e.code]; if (b) held.delete(b); });
 window.addEventListener('blur', () => held.clear());
@@ -90,15 +92,22 @@ canvas.addEventListener('pointerdown', () => canvas.focus());
 // W3C standard gamepad mapping, button index -> wasmcart button
 const PAD_BTNS = ['A', 'B', 'X', 'Y', 'L', 'R', null, null, 'SELECT', 'START', 'L3', 'R3', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'GUIDE'];
 const i16 = (v) => Math.round(Math.max(-1, Math.min(1, v || 0)) * 32767);
+// pad buttons held when the game launched ("pad:button"): the press that
+// launched it isn't a game input, so each is ignored until it is let go
+const padLaunchHeld = new Set();
+function padsNow() { try { return navigator.getGamepads ? navigator.getGamepads() : []; } catch { return []; } }
 function readPads() {
   let buttons = 0, lx = 0, ly = 0, lt = 0, rt = 0;
   for (const b of held) buttons |= BUTTON[b];
   for (const b of tapped) buttons |= BUTTON[b];
   tapped.clear();
-  let gps = []; try { gps = navigator.getGamepads ? navigator.getGamepads() : []; } catch {}
-  for (const gp of gps) {
+  for (const gp of padsNow()) {
     if (!gp || !gp.connected) continue;
-    gp.buttons.forEach((b, i) => { if (b.pressed && PAD_BTNS[i]) buttons |= BUTTON[PAD_BTNS[i]]; });
+    gp.buttons.forEach((b, i) => {
+      const key = `${gp.index}:${i}`;
+      if (padLaunchHeld.has(key)) { if (!b.pressed) padLaunchHeld.delete(key); return; }
+      if (b.pressed && PAD_BTNS[i]) buttons |= BUTTON[PAD_BTNS[i]];
+    });
     if (Math.abs(gp.axes[0] || 0) > Math.abs(lx)) lx = gp.axes[0];
     if (Math.abs(gp.axes[1] || 0) > Math.abs(ly)) ly = gp.axes[1];
     lt = Math.max(lt, gp.buttons[6]?.value || 0); rt = Math.max(rt, gp.buttons[7]?.value || 0);
@@ -133,7 +142,7 @@ window.addEventListener('pagehide', persist);
 canvas.focus();
 
 // One cart frame per display frame. The game keeps its own 60 Hz pace from
-// the frame time the host passes it (args.gtk.delta_ms), so a 120/144 Hz
+// the frame time the host passes it (wc_time.delta_ms), so a 120/144 Hz
 // display doesn't speed it up.
 function loop() {
   requestAnimationFrame(loop);
@@ -146,6 +155,8 @@ function start() {
   started = true;
   document.getElementById('launch').classList.remove('show');
   held.clear(); tapped.clear();   // the press that unlocked sound isn't a game input
+  for (const gp of padsNow())
+    if (gp && gp.connected) gp.buttons.forEach((b, i) => { if (b.pressed) padLaunchHeld.add(`${gp.index}:${i}`); });
   requestAnimationFrame(loop);
 }
 if (!anode || actx.state === 'running') start();   // no audio at all, or autoplay allowed
@@ -155,8 +166,7 @@ else {
   // try a gamepad press too, in case a browser does count it as a gesture
   (function waitPad() {
     if (started) return;
-    let gps = []; try { gps = navigator.getGamepads ? navigator.getGamepads() : []; } catch {}
-    if (gps.some((gp) => gp && gp.buttons.some((b) => b.pressed))) unlock();
+    if (padsNow().some((gp) => gp && gp.buttons.some((b) => b.pressed))) unlock();
     requestAnimationFrame(waitPad);
   })();
 }
