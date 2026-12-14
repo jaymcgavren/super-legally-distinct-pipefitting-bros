@@ -11,9 +11,9 @@ import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const APP = join(ROOT, 'app');
-mkdirSync(join(APP, 'sprites'), { recursive: true });
-mkdirSync(join(APP, 'sounds'), { recursive: true });
+const ASSETS = join(ROOT, 'assets');
+mkdirSync(join(ASSETS, 'sprites'), { recursive: true });
+mkdirSync(join(ASSETS, 'sounds'), { recursive: true });
 
 // ── PNG ──────────────────────────────────────────────────────────────
 const CRC = (() => {
@@ -66,7 +66,7 @@ function strip(frames, cw, ch, pal, dbl) {
   frames.forEach((f, i) => paint(img, i * cw, 0, f, pal, dbl));
   return img;
 }
-const save = (name, img) => writeFileSync(join(APP, 'sprites', name), png(img));
+const save = (name, img) => writeFileSync(join(ASSETS, 'sprites', name), png(img));
 
 // ── players: 8x10 art, rows doubled -> 8x20 frames ──────────────────
 const P_TOP = ['...HHH..', '..HHHHHH', '...SSSS.', '...SSS..'];
@@ -281,7 +281,7 @@ function voice(out, frames, startSample = 0) {
 function sfx(name, frames) {
   const out = new Float32Array(Math.ceil((frames.length + 2) * FRAME));
   voice(out, frames.map((f) => f && [f[0], tiaHz(f[0], f[1]), f[2]]));
-  writeWav(join(APP, 'sounds', `${name}.wav`), out);
+  writeWav(join(ASSETS, 'sounds', `${name}.wav`), out);
 }
 const R = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
 const notes = (seq, per) => seq.flatMap(([w, f]) => R(per, (i) => [w, f, 10 - i * (4 / per)]));
@@ -339,7 +339,7 @@ function track(name, parts) {
   const len = Math.max(...parts.map((p) => p.length));
   const out = new Float32Array(Math.ceil(len * FRAME));
   for (const p of parts) voice(out, p);
-  writeWav(join(APP, 'sounds', `${name}.wav`), out);
+  writeWav(join(ASSETS, 'sounds', `${name}.wav`), out);
 }
 const E8 = 12; // frames per eighth note (150 bpm)
 const parse = (s, unit = E8) => {
@@ -395,4 +395,4 @@ track('gameover', [
   melody([['E5', 20], ['D5', 20], ['C5', 20], ['B4', 20], ['A4', 20], ['G#4', 40], ['A4', 60]], LEAD, 10, 4),
   melody([['A2', 40], ['F2', 40], ['E2', 60], ['A2', 60]], BASS, 9, 3),
 ]);
-console.log('assets written to', APP);
+console.log('assets written to', ASSETS);

@@ -1,18 +1,18 @@
 #!/bin/sh
 # Build the web player into build/web/, the whole contents of the gh-pages branch:
 #   index.html               the page (from web/index.html)
-#   pipefitting-bros.wasc    the cart, from pack.sh
+#   pipefitting-bros.wasc    the cart, from tools/build.sh
 #   vendor/wasmcart/         wasmcart's browser host (CartHostWeb), from node_modules
 #   vendor/fflate/browser.js its zip dependency (see the import map in index.html)
 #   .nojekyll                serve files as-is on GitHub Pages
 # Publish it with tools/publish-web.sh.
 set -e
 cd "$(dirname "$0")/.."
-./pack.sh
+tools/build.sh >/dev/null
 out=build/web
 rm -rf "$out"
 mkdir -p "$out/vendor/wasmcart/src" "$out/vendor/fflate"
-cp web/index.html pipefitting-bros.wasc "$out/"
+cp web/index.html build/pipefitting-bros.wasc "$out/"
 cp node_modules/wasmcart/web.js node_modules/wasmcart/LICENSE "$out/vendor/wasmcart/"
 # the browser host's modules only: CartHost, remoteCart, assetFiles, cartWorker
 # and save are Node-side and would not load in a browser anyway
