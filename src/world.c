@@ -216,6 +216,9 @@ enum { POPNUT, WRENCH_ITEM, LUNCH };
 typedef struct { actor_t a; int type, rise; } item_t;
 
 typedef struct { actor_t a; int back, bounce; } wrench_t;
+/* a wrench knocked off the player's back: spins up a little, then falls off the screen */
+typedef struct { double x, y, vx, vy; int timer, facing; } dropped_wrench_t;
+#define MAX_DROPPED 4
 typedef struct { double x, y, vx, vy; int life; const unsigned char *color; } particle_t;
 typedef struct { double x, y; char text[28]; int timer; } popup_t;
 
@@ -259,6 +262,7 @@ static struct {
     struct { int key, left; } bumps[MAX_BUMPS]; int bump_n;
     struct { int key, left; } hits_left[MAX_BUMPS]; int hits_n;
     wrench_t wrench; int has_wrench;
+    dropped_wrench_t dropped[MAX_DROPPED]; int dropped_n;
     goal_t goal; int has_goal;
     rusty_t boss; int has_boss;
     int boss_on, arena_column, banner, warning, boss_warned, fight_on;
@@ -737,6 +741,33 @@ static void wrench_draw(int camera_x) {
     sprite(FI(FR_WRENCH_SPIN, (a->timer / 2) % 7), (int)a->x - camera_x - 4, (int)a->y - 14, 48, 48, a->facing < 0, 0, 255);
 }
 
+/* the wrench on the player's back falls off (hurt while powered) */
+static void drop_wrench(void) {
+    player_t *p = &G.player;
+    if (G.dropped_n >= MAX_DROPPED) return;
+    dropped_wrench_t *d = &G.dropped[G.dropped_n++];
+    int facing = p->a.facing;
+    d->x = p->a.x - 12 + (facing > 0 ? -6 : 22);   /* where draw_player draws it */
+    d->y = p->a.y + 22;
+    d->vx = -facing * 2.5; d->vy = 7.0;
+    d->timer = 0; d->facing = -facing;
+}
+static void update_dropped_wrenches(void) {
+    int n = 0;
+    for (int i = 0; i < G.dropped_n; i++) {
+        dropped_wrench_t *d = &G.dropped[i];
+        d->x += d->vx; d->y += d->vy; d->vy -= 0.5; d->timer += 1;
+        if (d->y > -80) G.dropped[n++] = *d;          /* gone once it's below the screen */
+    }
+    G.dropped_n = n;
+}
+static void draw_dropped_wrenches(int camera_x) {
+    for (int i = 0; i < G.dropped_n; i++) {
+        dropped_wrench_t *d = &G.dropped[i];
+        sprite(FI(FR_WRENCH_SPIN, (d->timer / 2) % 7), (int)d->x - camera_x - 4, (int)d->y - 4, 48, 48, d->facing < 0, 0, 255);
+    }
+}
+
 /* ── effects ───────────────────────────────────────────────────────── */
 static void particle(double x, double y, double vx, double vy, int life, const unsigned char *color) {
     if (G.particle_n >= MAX_PARTICLES) return;
@@ -764,6 +795,7 @@ static void sparkle(double x, double y) {
     }
 }
 static void update_effects(void) {
+    update_dropped_wrenches();
     int n = 0;
     for (int i = 0; i < G.particle_n; i++) {
         particle_t *p = &G.particles[i];

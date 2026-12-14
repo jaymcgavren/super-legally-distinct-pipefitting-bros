@@ -13,7 +13,7 @@ static void finish(int win);
 /* ── modes ─────────────────────────────────────────────────────────── */
 static void clear_world(void) {
     G.enemy_n = G.lift_n = G.vent_n = G.cone_n = G.item_n = G.particle_n = G.popup_n = 0;
-    G.bump_n = G.hits_n = 0;
+    G.bump_n = G.hits_n = G.dropped_n = 0;
     G.has_wrench = 0; G.has_goal = 0; G.has_boss = 0; G.boss_on = 0;
     G.shot_n = 0;
     G.camera_x = 0.0; G.shake = 0;
@@ -155,6 +155,7 @@ static void hurt(void) {
     if (invulnerable() || !playing()) return;
     if (p->powered) {
         p->powered = 0;
+        if (!G.has_wrench) drop_wrench();   /* a thrown wrench just flies on */
         p->invulnerable = 120;
         sound_play(SND_HURT, 1.0f);
     } else die();
@@ -509,6 +510,7 @@ static void draw_world(int entities, int hud) {
     }
     if (G.has_boss) draw_boss(camera_x);
     draw_player();
+    draw_dropped_wrenches(camera_x);
     if (G.has_boss) draw_boss_hud();
     if (G.has_wrench) wrench_draw(camera_x);
     for (int i = 0; i < G.particle_n; i++) {
