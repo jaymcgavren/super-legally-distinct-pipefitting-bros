@@ -1,11 +1,11 @@
 # npm dependencies (package.json + package-lock.json pin them)
 node_modules/
 
-# Upstream runtime checkout (github.com/wasmcart/wasmcart-mruby).
-# main.wasm is built from it (commit 57bb06e plus local changes); see LICENSE.txt.
+# The old Ruby version's runtime checkout (github.com/wasmcart/wasmcart-mruby),
+# kept locally for its uncommitted delta_ms patch
 wasmcart-mruby/
 
-# Build output from pack.sh
+# Packed carts
 *.wasc
 
 # Save data the runtime writes beside the cart

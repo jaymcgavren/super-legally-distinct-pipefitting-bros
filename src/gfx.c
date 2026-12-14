@@ -1,9 +1,9 @@
 /* The 2D renderer: everything the game draws is a coloured or sprite-textured
  * quad, queued per output (the screen, or the ending's render target) in the
- * order the Ruby original queued them (solids, then sprites, then labels),
+ * order the Ruby version queued them (solids, then sprites, then labels),
  * and drawn with one shader and one texture: the sprite atlas, whose white
  * texel stands in for a plain colour. Labels are the runtime's 5x7 bitfont,
- * one quad per run of lit pixels, exactly as wasmcart-mruby rasterizes them.
+ * one quad per run of lit pixels, as the Ruby version's runtime drew them.
  */
 
 #define GL_VERTEX_SHADER 0x8B31

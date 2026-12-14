@@ -1,6 +1,6 @@
-/* Game: the world's update and draw (app/game.rb). */
+/* Game: the world's update and draw, and the HUD. */
 
-/* controls (app/controls.rb), filled in by main.c */
+/* controls, filled in by main.c */
 static struct {
     int left, right, jump_held, run_held;
     int jump_pressed, throw_pressed, start_pressed, left_pressed, right_pressed;

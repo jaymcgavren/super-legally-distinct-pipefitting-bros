@@ -1,8 +1,8 @@
 /* The world: constants, the level grid, physics, and everything that lives
- * in a level. A line-for-line port of app/ (the Ruby files) (the Ruby original); the
- * comments name the Ruby method each function stands for. Ruby Integer
- * division floors and Float#% is a floored modulo, so those go through
- * idiv / imod / rmod wherever a value can be negative. */
+ * in a level. Ported line for line from the Ruby version (see README.md);
+ * the comments name the Ruby method each function stands for. Ruby's integer
+ * division floors and its Float#% is a floored modulo, so the game keeps
+ * those through idiv / imod / rmod wherever a value can be negative. */
 
 #define TILE 64
 #define ROWS 10
@@ -117,7 +117,7 @@ static char *put_padded(char *p, int n, int width) {
 static char *pad6(char *p, int n) { return put_padded(p, n, 6); }
 static char *pad3(char *p, int n) { return put_padded(p, imax(n, 0), 3); }
 
-/* ── levels (build/c-assets/levels.bin, from app/levels.rb) ──────────── */
+/* ── levels (build/c-assets/levels.bin, from assets/levels.txt) ─────── */
 typedef struct { char name[24], title[24]; int theme, boss, time, columns; const char *rows; } level_data_t;
 static level_data_t LEVELS[8];
 static int level_count;

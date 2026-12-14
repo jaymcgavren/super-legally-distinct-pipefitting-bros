@@ -142,7 +142,7 @@ window.addEventListener('pagehide', persist);
 canvas.focus();
 
 // One cart frame per display frame. The game keeps its own 60 Hz pace from
-// the frame time the host passes it (args.gtk.delta_ms), so a 120/144 Hz
+// the frame time the host passes it (wc_time.delta_ms), so a 120/144 Hz
 // display doesn't speed it up.
 function loop() {
   requestAnimationFrame(loop);

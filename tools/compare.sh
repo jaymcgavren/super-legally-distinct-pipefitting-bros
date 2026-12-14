@@ -33,6 +33,8 @@ ending        ending  0  300,600,1200,2400
 TRACE_FRAMES=20000
 
 # build <tree> <cart> [start level]: the cart, or a bench build that starts there
+# (commits from before the Ruby version was dropped have tools/build-c.sh,
+# which reads the levels with host Ruby)
 build() {
   script=tools/build.sh; [ -f "$1/$script" ] || script=tools/build-c.sh
   (cd "$1" && BENCH_START=${3:-} BENCH_LEVEL=${4:-0} OUT="$2" "$script" >/dev/null)

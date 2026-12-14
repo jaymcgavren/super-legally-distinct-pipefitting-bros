@@ -1,4 +1,4 @@
-/* GENERATED from app/game.rb SUN_ROWS: [x, y, w, h, r, g, b] */
+/* The ending's sun, row by row: [x, y, w, h, r, g, b] */
 #define SUN_COUNT 34
 static const short SUN_ROWS[SUN_COUNT][7] = {
   {868, 172, 64, 8, 216, 32, 168},

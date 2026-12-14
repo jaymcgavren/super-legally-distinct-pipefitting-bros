@@ -24,10 +24,10 @@ SOFTWARE.
 
 Third-party components
 
-main.wasm is the runtime from https://github.com/wasmcart/wasmcart-mruby (commit
-57bb06e, 2026-10-02), rebuilt with two local changes: runtime/wasmcart.h updated
-to wasmcart v0.37.0, and args.gtk.delta_ms / time_ms exposed to Ruby. It is
-distributed under the license below.
+The cart compiles in code from wasmcart's C headers (wasmcart.h, wc_cart.h and
+wc_pcm_mixer.h, from https://github.com/wasmcart/wasmcart v0.37.0), and the web
+player ships wasmcart's browser host. They are distributed under the license
+below.
 
 MIT License
 

@@ -21,7 +21,7 @@ WC_CART_BUFFERS;
 WC_DETERMINISTIC_RNG
 static uint32_t wc_save[64];
 
-/* bench builds (tools/build-c.sh bench): start where tools/bench_start.rb does */
+/* bench builds (BENCH_START=... tools/build.sh): start somewhere busy */
 #ifndef BENCH_MODE
 #define BENCH_MODE 0   /* 0 title, 1 level, 2 arena, 3 ending */
 #endif
@@ -40,7 +40,7 @@ static void bench_after_intro(void);
 #include "boss.c"
 #include "scenes.c"
 
-/* ── controls (app/controls.rb over the runtime's Keys) ────────────── */
+/* ── controls ──────────────────────────────────────────────────────── */
 enum { BTN_A = 1 << 0, BTN_B = 1 << 1, BTN_X = 1 << 2, BTN_START = 1 << 6,
        BTN_UP = 1 << 8, BTN_DOWN = 1 << 9, BTN_LEFT = 1 << 10, BTN_RIGHT = 1 << 11 };
 static uint32_t pad_bits, pad_prev, pressed;
@@ -67,7 +67,7 @@ static void controls_read(void) {
     pressed = 0;
 }
 
-/* ── debug fields, as the Ruby runtime names them ──────────────────── */
+/* ── debug fields (tools/trace.mjs reads them) ─────────────────────── */
 static uint32_t dbg_tick;
 static int32_t dbg_score, dbg_aux;
 WC_DEBUG_FIELDS(
@@ -85,7 +85,7 @@ WC_EXPORT wc_info_t *wc_get_info(void) {
     return &wc_info;
 }
 
-/* runs at the end of every to_intro, as bench_start.rb's patch does */
+/* bench builds: runs at the end of every to_intro */
 static void bench_after_intro(void) {
     if (BENCH_MODE < 2 || !G.has_boss) return;
     int arena = G.arena_column;
@@ -125,7 +125,7 @@ WC_EXPORT_INIT void wc_init(void) {
     G.bro = 0;
     to_title();
     if (BENCH_MODE != 0) {
-        /* new_game(false), as bench_start.rb does it */
+        /* new_game(false) */
         run_new(0);
         G.level_index = 0;
         to_intro();
@@ -148,7 +148,7 @@ WC_EXPORT_RENDER void wc_render(void) {
     audio_end_frame();
     pad_prev = pad_bits;
 
-    /* mix: time-based, as the runtime does */
+    /* mix: as many samples as the frame's time calls for */
     double delta = wc_time.delta_ms;
     if (delta <= 0 || delta > 100) delta = 1000.0 / 60.0;
     int frames = (int)(48000.0 * delta / 1000.0);

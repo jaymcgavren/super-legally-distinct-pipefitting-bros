@@ -1,5 +1,4 @@
-/* Big Rusty's fight (app/rusty.rb, app/rusty/ files and the fight half of
- * app/game.rb). */
+/* Big Rusty: his moves, his shots, and the fight around him. */
 
 #define BOLT_WARNING 64
 #define WARN_LENGTH 160

@@ -1,5 +1,5 @@
-/* The scenes (app/scene.rb and its subclasses) and Game's mode switches
- * and fixed-step loop. */
+/* The scenes (title, intro, play, paused, dying, clear, final, ending),
+ * Game's mode switches and its fixed-step loop. */
 
 static struct {
     int kind, frames;
@@ -64,7 +64,7 @@ static void next_level(void) {
     else to_intro();
 }
 
-/* ── Ending (app/ending.rb) ────────────────────────────────────────── */
+/* ── Ending ────────────────────────────────────────────────────────── */
 #define END_BURST 150
 #define END_SLOW (END_BURST + 220)
 #define END_FIRE (END_SLOW + 70)

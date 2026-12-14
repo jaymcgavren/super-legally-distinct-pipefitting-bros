@@ -1,4 +1,4 @@
-/* Sound, as the Ruby game's Sound class drives the runtime: one-shot effects
+/* Sound, as the Ruby version's Sound class drove its runtime: one-shot effects
  * queued once per frame and started after the frame is drawn (as
  * outputs.sounds is), and two controllable channels, :music and :code
  * (args.audio), changed during the tick and synced at the end of the frame. */
