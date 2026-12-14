@@ -275,7 +275,7 @@ static void update_wrench(void) {
         knock(e, wrench_heading());
         add_score(200, e->a.x, e->a.y + 60);
     }
-    if (G.has_boss && G.boss_on && OVERLAP(&w->a, &G.boss.a) && !w->back) {
+    if (G.has_boss && G.boss_on && OVERLAP(&w->a, &G.boss.a)) {   /* going or coming back */
         boss_hit(1);
         w->back = 1;
     }
