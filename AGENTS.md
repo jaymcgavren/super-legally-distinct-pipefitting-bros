@@ -14,7 +14,7 @@ doesn't set the theme.
 
 - The game was first written in Ruby on wasmcart-mruby. On 2026-12-13 the user
   had it ported to C (a separate session's output, integrated on the `c-port`
-  branch) and then dropped the Ruby version entirely. The Ruby code is in the
+  branch, merged as PR #1) and then dropped the Ruby version entirely. The Ruby code is in the
   git history: `git log -1 --diff-filter=D -- app/main.rb` names the commit
   that removed it. The C code's comments (`Sound#new_frame`,
   `outputs.solids`) name the Ruby code each function was ported from.
@@ -71,8 +71,7 @@ tools/check-synth.sh                  # synth vs assets/sounds, every line "0 di
 
 ## Branches and the web player
 
-- All work (game, tools, web page source) is committed on **`main`**. (The C
-  version is on **`c-port`** until the user merges it.)
+- All work (game, tools, web page source) is committed on **`main`**.
 - **`gh-pages`** holds only the built web player (`index.html`, `.nojekyll`,
   the `.wasc`, `vendor/`). Never commit to it directly, check it out, or merge
   `main` into it.
